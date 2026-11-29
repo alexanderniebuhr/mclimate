@@ -19,7 +19,10 @@ so it needs no credentials of its own.
 - Each Vicki added on that server with the official device catalog entry. A
   hand-made device profile does not identify the model, so it is not matched.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
+
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=alexanderniebuhr&repository=mclimate&category=integration)
 
 1. In Home Assistant, open the Marketplace and add this repository.
 2. Install **MClimate LoRaWAN** and restart Home Assistant.
@@ -28,6 +31,7 @@ so it needs no credentials of its own.
 
 Setup has no fields. One entry covers every Vicki on every LoRaWAN connection,
 and devices added later appear automatically.
+<!-- ha-marketplace:exclude-end -->
 
 ## Entities
 
