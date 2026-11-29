@@ -48,8 +48,9 @@ class MClimateConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Confirm setup without choosing a server."""
+        # Core aborts once an entry exists; the unique ID dedupes discovery
+        # flows that are still in progress and lets the user ignore them.
         await self.async_set_unique_id(DOMAIN)
-        self._abort_if_unique_id_configured()
         return await self.async_step_confirm(user_input)
 
     @override
