@@ -122,7 +122,10 @@ automation:
 - The Vicki has no off command. **Off sets the target to 5 °C**, so the valve is
   not forced closed and frost protection stays active. A target of 5 °C always
   shows as off.
-- Values stay unknown after a restart until the next keep-alive.
+- With The Things Stack, values stay unknown after a restart until the next
+  keep-alive. ChirpStack replays the last stored uplink, so values show right
+  away on Home Assistant versions that support this. Reading the settings and
+  the room sensor adjustment still start with the next live keep-alive.
 - Several commands sent within one keep-alive period are delivered one uplink
   at a time, so the displayed value can briefly jump back.
 - Manual mode ignores the target temperature, so it is refused there. The device

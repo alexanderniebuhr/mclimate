@@ -96,6 +96,9 @@ class VickiCoordinator(DataUpdateCoordinator[Vicki]):
         keep_alive = self.data.keep_alive
         if keep_alive is not None and keep_alive is not self._seen_keep_alive:
             self._seen_keep_alive = keep_alive
+            # A replayed uplink can be old, so only a live one starts downlinks.
+            if self.data.last_uplink_historical:
+                return
             self._async_request_state()
             self._async_sync_room_sensor(keep_alive)
             self._async_check_operating_mode()

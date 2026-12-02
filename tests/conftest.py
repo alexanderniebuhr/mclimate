@@ -135,14 +135,19 @@ async def send_uplink(
     connection: MockConnection,
     descriptor: DeviceDescriptor,
     payload: str = KEEP_ALIVE,
+    *,
+    historical: bool = False,
 ) -> None:
     """Deliver an uplink and let the background tasks it starts finish."""
+    # Only pass the flag when set, as lorawan-connection before 1.4 lacks it.
+    extra = {"historical": True} if historical else {}
     connection.emit(
         UplinkEvent(
             descriptor=descriptor,
             received_at=dt_util.utcnow(),
             data=bytes.fromhex(payload),
             f_port=2,
+            **extra,
         )
     )
     await hass.async_block_till_done(wait_background_tasks=True)

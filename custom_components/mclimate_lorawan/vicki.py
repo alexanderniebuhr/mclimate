@@ -83,6 +83,8 @@ class Vicki(Device):
         self.firmware_version: Version | None = None
         self.last_heating_target = DEFAULT_HEATING_TARGET
         self.settings: dict[str, Any] = {}
+        # The server replays its last stored uplink when the subscription starts.
+        self.last_uplink_historical = False
         self._request_wait = 0
         self._request_attempts = 0
         self._pending_valve: _Pending[int] | None = None
@@ -122,6 +124,8 @@ class Vicki(Device):
             _LOGGER.debug("Ignoring uplink from %s: %s", self.descriptor.dev_eui, err)
             return
 
+        # lorawan-connection before 1.4 has no historical events.
+        self.last_uplink_historical = getattr(event, "historical", False)
         if uplink.keep_alive is not None:
             self.keep_alive = uplink.keep_alive
             self._pending_child_lock = _settle(

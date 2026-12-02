@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 from freezegun.api import FrozenDateTimeFactory
-from lorawan_connection import DeviceDescriptor
+from lorawan_connection import DeviceDescriptor, UplinkEvent
 from lorawan_connection.mock import MockConnection
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -106,6 +106,26 @@ async def test_next_batch_follows_an_answer(
     await send_uplink(hass, mock_connection, descriptor, f"1209{KEEP_ALIVE}")
 
     assert len(mock_connection.downlinks) == 2
+
+
+@pytest.mark.skipif(
+    "historical" not in UplinkEvent.__dataclass_fields__,
+    reason="lorawan-connection before 1.4 has no historical events",
+)
+async def test_replayed_uplink_shows_values_without_downlinks(
+    hass: HomeAssistant,
+    mock_connection: MockConnection,
+    descriptor: DeviceDescriptor,
+) -> None:
+    """A replayed uplink can be old, so only a live one starts requests."""
+    await send_uplink(hass, mock_connection, descriptor, historical=True)
+
+    assert hass.states.get(CLIMATE).attributes["current_temperature"] == 22.5
+    assert not mock_connection.downlinks
+
+    await send_uplink(hass, mock_connection, descriptor)
+
+    assert last_data(mock_connection) == "04"
 
 
 async def test_no_requests_for_unsupported_firmware(
